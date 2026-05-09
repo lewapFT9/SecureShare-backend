@@ -34,7 +34,7 @@ public class MinioService {
         this.encryptionService = encryptionService;
     }
 
-    public String uploadFile(MultipartFile file, String username, AccessLevel accessLevel) throws Exception {
+    public String uploadFile(MultipartFile file, String username, AccessLevel accessLevel, boolean isPublic) throws Exception {
         User owner = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika: " + username));
 
@@ -66,6 +66,7 @@ public class MinioService {
         metadata.setContentType(file.getContentType());
         metadata.setOwner(owner);
         metadata.setAccessLevel(accessLevel);
+        metadata.setPublic(isPublic);
 
         fileRepository.save(metadata);
         return storedFilename;

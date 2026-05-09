@@ -1,11 +1,14 @@
 package com.secureshare.backend.service;
 
+import com.secureshare.backend.dto.FileResponse;
 import com.secureshare.backend.entity.*;
 import com.secureshare.backend.repository.FileRepository;
 import com.secureshare.backend.repository.FilePermissionRepository;
 import com.secureshare.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class FileService {
@@ -116,5 +119,28 @@ public class FileService {
         } catch (Exception e) {
             throw new RuntimeException("Błąd podczas usuwania pliku: " + e.getMessage());
         }
+    }
+
+    public List<FileResponse> getAllFilesByOwner(String username) {
+        List<FileMetadata> files = fileRepository.findAllByOwnerUsername(username);
+
+        return files.stream()
+                .map(file -> new FileResponse(
+                        file.getId(),
+                        file.getOriginalFilename(),
+                        username
+                ))
+                .toList();
+    }
+
+    public List<FileResponse> getPublicFilesByOwner(String username) {
+        List<FileMetadata> files = fileRepository.findAllByOwnerUsernameAndIsPublicTrue(username);
+        return files.stream()
+                .map(file -> new FileResponse(
+                        file.getId(),
+                        file.getOriginalFilename(),
+                        username
+                ))
+                .toList();
     }
 }

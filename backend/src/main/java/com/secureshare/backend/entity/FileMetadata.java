@@ -30,6 +30,9 @@ public class FileMetadata {
     @Enumerated(EnumType.STRING)
     private AccessLevel accessLevel = AccessLevel.PUBLIC;
 
+    @Column(name = "is_public", nullable = false)
+    private boolean isPublic = false;
+
     public FileMetadata() {
         this.uploadTime = LocalDateTime.now();
     }
@@ -58,4 +61,7 @@ public class FileMetadata {
     public AccessLevel getAccessLevel() { return accessLevel; }
 
     public void setAccessLevel(AccessLevel accessLevel) { this.accessLevel = accessLevel; }
+
+    public boolean isPublic() { return isPublic; }
+    public void setPublic(boolean isPublic) { this.isPublic = isPublic; }
 }
