@@ -1,0 +1,40 @@
+## Dokumentacja API (Endpointy)
+
+Poniżej znajduje się zestawienie wszystkich dostępnych punktów końcowych (endpointów) w systemie, z podziałem na kontrolery.
+
+### 1. Autoryzacja
+Ścieżka bazowa: `/api/auth`
+
+| Metoda | Ścieżka | Parametry (Query/Form) | Wymagane uprawnienia | Opis |
+| :--- | :--- | :--- | :--- | :--- |
+| **POST** | `/register` | `username`, `password` | Brak | Rejestracja nowego użytkownika. |
+| **POST** | `/login` | `username`, `password` | Brak | Logowanie użytkownika. Zwraca wygenerowany token JWT. |
+
+---
+
+### 2. Zarządzanie Plikami
+Ścieżka bazowa: `/api/files`
+
+| Metoda | Ścieżka | Parametry / Body | Wymagane uprawnienia | Opis |
+| :--- | :--- | :--- | :--- | :--- |
+| **POST** | `/upload` | `file` (Multipart), `accessLevel` (opcjonalny), `isPublic` (opcjonalny) | Token JWT | Waliduje, skanuje (VirusTotal) i szyfruje plik przed zapisem w MinIO. |
+| **GET** | `/download/{id}` | Zmienna: `{id}` | Zależnie od poziomu dostępu | Zwraca odszyfrowaną zawartość pliku z odpowiednim nagłówkiem `Content-Disposition`. |
+| **GET** | `/my-files` | Brak | Token JWT | Zwraca listę wszystkich plików, których właścicielem jest zalogowany użytkownik. |
+| **DELETE** | `/{fileId}` | Zmienna: `{fileId}` | Token JWT (tylko właściciel) | Trwale usuwa plik z bazy danych oraz serwera MinIO. |
+| **POST** | `/{fileId}/request-access` | Zmienna: `{fileId}` | Token JWT | Wysyła prośbę do właściciela pliku o przyznanie dostępu. |
+| **POST** | `/{fileId}/grant-access/{targetUserId}`| Zmienne: `{fileId}`, `{targetUserId}` | Token JWT (tylko właściciel) | Przyznaje dostęp do pliku wybranemu użytkownikowi. |
+| **GET** | `/search/{username}` | Zmienna: `{username}` | Brak | Szuka użytkownika po loginie i zwraca jego ID. |
+| **GET** | `/{username}/files` | Zmienna: `{username}` | Brak | Zwraca listę publicznych plików konkretnego użytkownika. |
+
+---
+
+### 3. Panel Administratora
+Ścieżka bazowa: `/api/admin`
+
+> **Uwaga:** Wszystkie endpointy w tym kontrolerze bezwzględnie wymagają tokenu JWT należącego do użytkownika z rolą `ADMIN`.
+
+| Metoda | Ścieżka | Parametry / Body | Opis |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/users` | Brak | Pobiera i zwraca listę wszystkich użytkowników w systemie wraz z ich rolami. |
+| **PUT** | `/users/{userId}/role` | Zmienna: `{userId}` <br> Body: `RoleUpdateRequest` (JSON) | Nadpisuje / zmienia rolę wybranemu użytkownikowi. |
+| **DELETE**| `/files/{fileId}` | Zmienna: `{fileId}` | Pozwala na twarde usunięcie dowolnego pliku z systemu z pominięciem sprawdzania właściciela. |
