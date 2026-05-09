@@ -1,0 +1,56 @@
+1. Za co odpowiada każdy z plików?
+Oto podsumowanie struktury katalogów i ról poszczególnych plików:
+
+Główny plik aplikacji:
+
+BackendApplication.java – Główna klasa uruchomieniowa (entry point) aplikacji Spring Boot.
+
+Warstwa controller (Punkty wejściowe REST API):
+
+AuthController.java – Obsługuje rejestrację (i logowanie) użytkowników.
+
+FileController.java – Główny kontroler do wgrywania plików, ich pobierania oraz obsługi próśb o dostęp do plików.
+
+AdminController.java – Kontroler dla administratorów, pozwalający na przegląd użytkowników i zmianę ich ról.
+
+Warstwa service (Logika biznesowa):
+
+FileService.java – Zarządza logiką pobierania, sprawdzania uprawnień (kto ma dostęp do pliku), nadawania dostępów oraz integruje odszyfrowywanie plików.
+
+MinioService.java – Komunikuje się z serwerem MinIO, wrzuca zaszyfrowane pliki do bucketa i pobiera je.
+
+VirusTotalService.java – Oblicza hash SHA-256 z wgranego pliku i pyta zewnętrzne API VirusTotal, czy plik jest złośliwy.
+
+EncryptionService.java – Szyfruje (i deszyfruje) strumienie bajtów z użyciem algorytmu AES i tajnego klucza z konfiguracji.
+
+FileValidator.java – Sprawdza, czy plik nie jest pusty i czy ma dozwolony typ MIME (np. PDF, JPEG, MP4).
+
+AuthService.java – Rejestruje nowych użytkowników i hashuje ich hasła za pomocą BCrypt.
+
+JwtService.java – Generuje i weryfikuje tokeny JWT potrzebne do autoryzacji sesji HTTP.
+
+Warstwa config (Konfiguracja zabezpieczeń i infrastruktury):
+
+SecurityConfig.java – Konfiguruje Spring Security, wyłącza CSRF (standard dla REST), ustawia politykę sesji na bezstanową i rejestruje filtry.
+
+JwtAuthenticationFilter.java – Filtr przechwytujący każde żądanie, odczytujący nagłówek Authorization, parsujący token i ustawiający kontekst SecurityContext.
+
+MinioConfig.java – Definiuje bean MinioClient, łączący się z zewnętrznym MinIO na podstawie poświadczeń z application.properties.
+
+Warstwa entity (Struktury bazy danych / Tabele):
+
+User.java – Encja użytkownika (id, username, wyhashowane hasło, rola, powiązane pliki).
+
+FileMetadata.java – Metadane plików (oryginalna i unikalna nazwa, rozmiar, typ zawartości, poziom dostępu, powiązanie z właścicielem).
+
+FilePermission.java – Reprezentuje prośbę / nadany dostęp do prywatnego pliku pomiędzy użytkownikiem a właścicielem.
+
+Role.java & AccessLevel.java – Enumy ze statusami uprawnień i poziomami prywatności.
+
+Warstwa repository (Dostęp do bazy danych PostgreSQL):
+
+UserRepository.java, FileRepository.java, FilePermissionRepository.java – Interfejsy Spring Data JPA służące do wykonywania operacji (zapis/odczyt) na odpowiednich tabelach w bazie bez pisania zapytań SQL.
+
+Warstwa dto (Obiekty transferu danych):
+
+Pliki typu Record (np. UserResponse, RoleUpdateRequest, FileResponse, UserPublicDto) służące do kontrolowanego przekazywania danych do/z JSONów w kontrolerach (aby np. nie zwracać hasha hasła do frontendu).
