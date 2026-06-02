@@ -19,14 +19,15 @@ Poniżej znajduje się zestawienie wszystkich dostępnych punktów końcowych (e
 | :--- | :--- | :--- | :--- | :--- |
 | **POST** | `/upload` | `file` (Multipart), `accessLevel` (opcjonalny), `isPublic` (opcjonalny) | Token JWT | Waliduje, skanuje (VirusTotal) i szyfruje plik przed zapisem w MinIO. |
 | **GET** | `/download/{id}` | Zmienna: `{id}` | Zależnie od poziomu dostępu | Zwraca odszyfrowaną zawartość pliku z odpowiednim nagłówkiem `Content-Disposition`. |
+| **GET** | `/public` | Brak | Brak (Dostępne dla wszystkich) | Zwraca listę wszystkich plików globalnie publicznych (gdzie `isPublic=true` i `AccessLevel.PUBLIC`). |
 | **GET** | `/my-files` | Brak | Token JWT | Zwraca listę wszystkich plików, których właścicielem jest zalogowany użytkownik. |
+| **GET** | `/shared-with-me` | Brak | Token JWT | Zwraca listę plików, do których zalogowany użytkownik wysłał prośbę o dostęp i została ona zatwierdzona. |
+| **GET** | `/pending-requests` | Brak | Token JWT | Zwraca listę oczekujących próśb o dostęp do plików, o które prosili inni użytkownicy (widok dla właściciela). |
 | **DELETE** | `/{fileId}` | Zmienna: `{fileId}` | Token JWT (tylko właściciel) | Trwale usuwa plik z bazy danych oraz serwera MinIO. |
 | **POST** | `/{fileId}/request-access` | Zmienna: `{fileId}` | Token JWT | Wysyła prośbę do właściciela pliku o przyznanie dostępu. |
 | **POST** | `/{fileId}/grant-access/{targetUserId}`| Zmienne: `{fileId}`, `{targetUserId}` | Token JWT (tylko właściciel) | Przyznaje dostęp do pliku wybranemu użytkownikowi. |
 | **GET** | `/search/{username}` | Zmienna: `{username}` | Brak | Szuka użytkownika po loginie i zwraca jego ID. |
 | **GET** | `/{username}/files` | Zmienna: `{username}` | Brak | Zwraca listę publicznych plików konkretnego użytkownika. |
-
----
 
 ### 3. Panel Administratora
 Ścieżka bazowa: `/api/admin`

@@ -1,6 +1,7 @@
 package com.secureshare.backend.service;
 
 import com.secureshare.backend.dto.FileResponse;
+import com.secureshare.backend.dto.PermissionRequestResponse;
 import com.secureshare.backend.entity.*;
 import com.secureshare.backend.repository.FileRepository;
 import com.secureshare.backend.repository.FilePermissionRepository;
@@ -18,16 +19,18 @@ public class FileService {
     private final MinioService minioService;
     private final EncryptionService encryptionService;
     private final UserRepository userRepository;
+    private final  FilePermissionRepository filePermissionRepository;
 
     public FileService(FileRepository fileRepository,
                        FilePermissionRepository permissionRepository,
                        MinioService minioService,
-                       EncryptionService encryptionService, UserRepository userRepository) {
+                       EncryptionService encryptionService, UserRepository userRepository, FilePermissionRepository filePermissionRepository) {
         this.fileRepository = fileRepository;
         this.permissionRepository = permissionRepository;
         this.minioService = minioService;
         this.encryptionService = encryptionService;
         this.userRepository = userRepository;
+        this.filePermissionRepository = filePermissionRepository;
     }
 
     public byte[] getDecryptedFile(String fileId, String currentUsername) throws Exception {
@@ -140,6 +143,49 @@ public class FileService {
                         file.getId(),
                         file.getOriginalFilename(),
                         username
+                ))
+                .toList();
+    }
+
+    public List<FileResponse> getAllPublicFiles() {
+        // Używamy nowego, podwójnie zabezpieczonego zapytania
+        List<FileMetadata> publicFiles = fileRepository.findAllByIsPublicTrueAndAccessLevel(AccessLevel.PUBLIC);
+
+        return publicFiles.stream()
+                .map(file -> new FileResponse(
+                        file.getId(),
+                        file.getOriginalFilename(),
+                        file.getOwner().getUsername()
+                ))
+                .toList();
+    }
+
+    public List<FileResponse> getFilesSharedWithMe(String myUsername) {
+        // Używamy zmienionej metody z repozytorium (UserUsername)
+        List<FilePermission> myPermissions = filePermissionRepository
+                .findAllByUserUsernameAndGrantedTrue(myUsername);
+
+        return myPermissions.stream()
+                .map(FilePermission::getFile)
+                .map(file -> new FileResponse(
+                        file.getId(),
+                        file.getOriginalFilename(), // Poprawione
+                        file.getOwner().getUsername()
+                ))
+                .toList();
+    }
+
+    public List<PermissionRequestResponse> getPendingRequestsForMyFiles(String myUsername) {
+        // Szukamy po ownerUsername
+        List<FilePermission> pendingRequests = filePermissionRepository
+                .findAllByFileOwnerUsernameAndGrantedFalse(myUsername);
+
+        return pendingRequests.stream()
+                .map(permission -> new PermissionRequestResponse(
+                        permission.getId(),
+                        permission.getFile().getId(),
+                        permission.getFile().getOriginalFilename(), // Poprawione
+                        permission.getUser().getUsername() // Zmienione z getRequester() na getUser()
                 ))
                 .toList();
     }

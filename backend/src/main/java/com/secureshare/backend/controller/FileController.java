@@ -1,6 +1,7 @@
 package com.secureshare.backend.controller;
 
 import com.secureshare.backend.dto.FileResponse;
+import com.secureshare.backend.dto.PermissionRequestResponse;
 import com.secureshare.backend.dto.UserPublicDto;
 import com.secureshare.backend.entity.AccessLevel;
 import com.secureshare.backend.entity.FileMetadata;
@@ -149,6 +150,26 @@ public class FileController {
 
         List<FileResponse> publicFiles = fileService.getPublicFilesByOwner(userOpt.get().getUsername());
         return ResponseEntity.ok(publicFiles);
+    }
+
+    @GetMapping("/public")
+    public ResponseEntity<List<FileResponse>> getPublicFiles() {
+        List<FileResponse> publicFiles = fileService.getAllPublicFiles();
+        return ResponseEntity.ok(publicFiles);
+    }
+
+    @GetMapping("/shared-with-me")
+    public ResponseEntity<List<FileResponse>> getSharedWithMe(Principal principal) {
+        String username = principal.getName();
+        List<FileResponse> sharedFiles = fileService.getFilesSharedWithMe(username);
+        return ResponseEntity.ok(sharedFiles);
+    }
+
+    @GetMapping("/pending-requests")
+    public ResponseEntity<List<PermissionRequestResponse>> getPendingRequests(Principal principal) {
+        String username = principal.getName();
+        List<PermissionRequestResponse> requests = fileService.getPendingRequestsForMyFiles(username);
+        return ResponseEntity.ok(requests);
     }
 
 }
