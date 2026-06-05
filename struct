@@ -5,7 +5,7 @@ Główny plik aplikacji:
 BackendApplication.java – Główna klasa uruchomieniowa (entry point) aplikacji Spring Boot.
 
 Warstwa controller (Punkty wejściowe REST API):
-AuthController.java – Obsługuje rejestrację (i logowanie) użytkowników.
+AuthController.java – Obsługuje rejestrację, logowanie użytkowników oraz pobieranie danych o aktualnie zalogowanym użytkowniku (endpoint /me).
 FileController.java – Główny kontroler do wgrywania plików, ich pobierania, obsługi próśb o dostęp do plików oraz wyświetlania list plików (publicznych, udostępnionych i własnych).
 AdminController.java – Kontroler dla administratorów, pozwalający na przegląd użytkowników i zmianę ich ról.
 
@@ -15,11 +15,11 @@ MinioService.java – Komunikuje się z serwerem MinIO, wrzuca zaszyfrowane plik
 VirusTotalService.java – Oblicza hash SHA-256 z wgranego pliku i pyta zewnętrzne API VirusTotal, czy plik jest złośliwy.
 EncryptionService.java – Szyfruje (i deszyfruje) strumienie bajtów z użyciem algorytmu AES i tajnego klucza z konfiguracji.
 FileValidator.java – Sprawdza, czy plik nie jest pusty i czy ma dozwolony typ MIME (np. PDF, JPEG, MP4).
-AuthService.java – Rejestruje nowych użytkowników i hashuje ich hasła za pomocą BCrypt.
+AuthService.java – Rejestruje nowych użytkowników, hashuje ich hasła za pomocą BCrypt oraz pobiera informacje o roli i nazwie zalogowanego użytkownika.
 JwtService.java – Generuje i weryfikuje tokeny JWT potrzebne do autoryzacji sesji HTTP.
 
 Warstwa config (Konfiguracja zabezpieczeń i infrastruktury):
-SecurityConfig.java – Konfiguruje Spring Security, wyłącza CSRF (standard dla REST), ustawia politykę sesji na bezstanową, rejestruje filtry i definiuje wyjątki dla endpointów (np. dostęp dla gości do plików publicznych).
+SecurityConfig.java – Konfiguruje Spring Security, wyłącza CSRF (standard dla REST), ustawia politykę sesji na bezstanową, rejestruje filtry i definiuje wyjątki dla endpointów (np. dostęp dla gości do plików publicznych oraz logowania/rejestracji).
 JwtAuthenticationFilter.java – Filtr przechwytujący każde żądanie, odczytujący nagłówek Authorization, parsujący token i ustawiający kontekst SecurityContext.
 MinioConfig.java – Definiuje bean MinioClient, łączący się z zewnętrznym MinIO na podstawie poświadczeń z application.properties.
 
@@ -33,4 +33,4 @@ Warstwa repository (Dostęp do bazy danych PostgreSQL):
 UserRepository.java, FileRepository.java, FilePermissionRepository.java – Interfejsy Spring Data JPA służące do wykonywania operacji (zapis/odczyt) na odpowiednich tabelach w bazie bez pisania zapytań SQL.
 
 Warstwa dto (Obiekty transferu danych):
-Pliki typu Record (np. UserResponse, RoleUpdateRequest, FileResponse, UserPublicDto, PermissionRequestResponse) służące do kontrolowanego i bezpiecznego przekazywania danych do/z JSONów w kontrolerach. Zapobiegają m.in. wyciekom wrażliwych danych (jak hasła) czy powstawaniu nieskończonych pętli w relacjach (np. poprzez przesyłanie tylko oryginalnej nazwy pliku i nazwy użytkownika w zapytaniach ofertowych).
+Pliki typu Record (np. UserResponse, RoleUpdateRequest, FileResponse, UserPublicDto, PermissionRequestResponse, CurrentUserResponse) służące do kontrolowanego i bezpiecznego przekazywania danych do/z JSONów w kontrolerach. Zapobiegają m.in. wyciekom wrażliwych danych (jak hasła) czy powstawaniu nieskończonych pętli w relacjach (np. poprzez przesyłanie tylko oryginalnej nazwy pliku i nazwy użytkownika w zapytaniach ofertowych).

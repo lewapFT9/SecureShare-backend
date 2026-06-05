@@ -1,8 +1,11 @@
 package com.secureshare.backend.controller;
 
+import com.secureshare.backend.dto.CurrentUserResponse;
 import com.secureshare.backend.service.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -32,5 +35,14 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(401).body(e.getMessage());
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(Principal principal) {
+        String username = principal.getName();
+
+        CurrentUserResponse response = authService.getCurrentUserInfo(username);
+
+        return ResponseEntity.ok(response);
     }
 }

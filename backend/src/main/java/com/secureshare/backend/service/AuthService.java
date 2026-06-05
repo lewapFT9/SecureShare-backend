@@ -1,5 +1,6 @@
 package com.secureshare.backend.service;
 
+import com.secureshare.backend.dto.CurrentUserResponse;
 import com.secureshare.backend.entity.Role;
 import com.secureshare.backend.entity.User;
 import com.secureshare.backend.repository.UserRepository;
@@ -41,5 +42,15 @@ public class AuthService {
         } else {
             throw new RuntimeException("Błędne hasło!");
         }
+    }
+
+    public CurrentUserResponse getCurrentUserInfo(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika: " + username));
+
+        return new CurrentUserResponse(
+                user.getUsername(),
+                user.getRole().name()
+        );
     }
 }

@@ -9,6 +9,7 @@ Poniżej znajduje się zestawienie wszystkich dostępnych punktów końcowych (e
 | :--- | :--- | :--- | :--- | :--- |
 | **POST** | `/register` | `username`, `password` | Brak | Rejestracja nowego użytkownika. |
 | **POST** | `/login` | `username`, `password` | Brak | Logowanie użytkownika. Zwraca wygenerowany token JWT. |
+| **GET** | `/me` | Brak | Token JWT | Zwraca nazwę (username) oraz rolę aktualnie zalogowanego użytkownika na podstawie tokenu. |
 
 ---
 
@@ -29,10 +30,11 @@ Poniżej znajduje się zestawienie wszystkich dostępnych punktów końcowych (e
 | **GET** | `/search/{username}` | Zmienna: `{username}` | Brak | Szuka użytkownika po loginie i zwraca jego ID. |
 | **GET** | `/{username}/files` | Zmienna: `{username}` | Brak | Zwraca listę publicznych plików konkretnego użytkownika. |
 
+---
+
 ### 3. Panel Administratora
 Ścieżka bazowa: `/api/admin`
 
-> **Uwaga:** Wszystkie endpointy w tym kontrolerze bezwzględnie wymagają tokenu JWT należącego do użytkownika z rolą `ADMIN`.
 
 | Metoda | Ścieżka | Parametry / Body | Opis |
 | :--- | :--- | :--- | :--- |
