@@ -148,7 +148,6 @@ public class FileService {
     }
 
     public List<FileResponse> getAllPublicFiles() {
-        // Używamy nowego, podwójnie zabezpieczonego zapytania
         List<FileMetadata> publicFiles = fileRepository.findAllByIsPublicTrueAndAccessLevel(AccessLevel.PUBLIC);
 
         return publicFiles.stream()
@@ -161,7 +160,6 @@ public class FileService {
     }
 
     public List<FileResponse> getFilesSharedWithMe(String myUsername) {
-        // Używamy zmienionej metody z repozytorium (UserUsername)
         List<FilePermission> myPermissions = filePermissionRepository
                 .findAllByUserUsernameAndGrantedTrue(myUsername);
 
@@ -169,14 +167,13 @@ public class FileService {
                 .map(FilePermission::getFile)
                 .map(file -> new FileResponse(
                         file.getId(),
-                        file.getOriginalFilename(), // Poprawione
+                        file.getOriginalFilename(), 
                         file.getOwner().getUsername()
                 ))
                 .toList();
     }
 
     public List<PermissionRequestResponse> getPendingRequestsForMyFiles(String myUsername) {
-        // Szukamy po ownerUsername
         List<FilePermission> pendingRequests = filePermissionRepository
                 .findAllByFileOwnerUsernameAndGrantedFalse(myUsername);
 
@@ -184,8 +181,8 @@ public class FileService {
                 .map(permission -> new PermissionRequestResponse(
                         permission.getId(),
                         permission.getFile().getId(),
-                        permission.getFile().getOriginalFilename(), // Poprawione
-                        permission.getUser().getUsername() // Zmienione z getRequester() na getUser()
+                        permission.getFile().getOriginalFilename(), 
+                        permission.getUser().getUsername()
                 ))
                 .toList();
     }
